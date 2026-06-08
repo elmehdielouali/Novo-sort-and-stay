@@ -1,0 +1,1321 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>NOVO — Sort & Stay</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@400;500;600&display=swap');
+
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+:root{
+  --navy:#0A0E2A;--navy2:#0f1535;--navy3:#151c42;--navy4:#1a2460;
+  --gold:#C9A84C;--gold2:#FFD700;--gold3:#e8c96a;
+  --white:#FFFFFF;
+  --pink:#FF6B9D;--green:#4CAF50;--blue:#4FC3F7;--purple:#9C27B0;--olive:#8B8500;
+}
+html,body{width:100%;height:100%;background:#000;}
+body{
+  background:var(--navy);color:var(--white);
+  font-family:'DM Sans',sans-serif;
+  max-width:420px;margin:0 auto;
+  min-height:100vh;overflow-x:hidden;
+  user-select:none;position:relative;
+}
+
+/* ===== SCREENS ===== */
+.screen{display:none;flex-direction:column;min-height:100vh;position:relative;}
+.screen.active{display:flex;}
+
+/* ===== TOP BAR ===== */
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:12px 14px 8px;background:var(--navy);
+  border-bottom:1px solid rgba(201,168,76,0.15);
+  position:sticky;top:0;z-index:50;
+}
+.moves-box{
+  background:var(--navy3);border:1.5px solid var(--gold);
+  border-radius:10px;padding:4px 10px;text-align:center;min-width:62px;
+}
+.moves-label{font-size:9px;color:var(--gold3);text-transform:uppercase;letter-spacing:1px;}
+.moves-num{font-size:22px;font-weight:700;color:var(--white);line-height:1.1;}
+.stars-row{display:flex;gap:2px;justify-content:center;margin-top:1px;}
+.star{font-size:11px;}
+.logo-c{text-align:center;}
+.logo-novo{font-family:'Playfair Display',serif;font-size:22px;font-weight:900;color:var(--gold2);letter-spacing:2px;}
+.logo-sub{font-size:11px;color:rgba(255,255,255,0.7);letter-spacing:1px;}
+.topbar-right{display:flex;align-items:center;gap:6px;}
+.pause-btn{
+  width:34px;height:34px;border:2px solid var(--gold);border-radius:50%;
+  background:transparent;color:var(--gold);font-size:14px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+}
+.coins-badge{
+  display:flex;align-items:center;gap:4px;
+  background:var(--navy3);border:1.5px solid var(--gold);
+  border-radius:20px;padding:4px 10px;
+  font-size:14px;font-weight:700;color:var(--gold2);
+}
+
+/* ===== BOTTOM NAV ===== */
+.bottom-nav{
+  display:flex;background:var(--navy2);
+  border-top:1px solid rgba(201,168,76,0.25);
+  position:sticky;bottom:0;z-index:50;
+}
+.nav-item{
+  flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:9px 4px 7px;cursor:pointer;position:relative;
+  font-size:9px;color:rgba(255,255,255,0.4);
+  transition:color 0.2s;border:none;background:transparent;
+  letter-spacing:0.5px;
+}
+.nav-item.active{color:var(--gold2);}
+.nav-item .ni{font-size:20px;margin-bottom:2px;}
+.nav-dot{
+  position:absolute;top:7px;right:calc(50% - 14px);
+  width:7px;height:7px;background:#FF3B30;
+  border-radius:50%;border:1.5px solid var(--navy2);
+}
+.scroll-body{overflow-y:auto;flex:1;}
+
+/* ===== TOAST ===== */
+.toast{
+  position:fixed;bottom:72px;left:50%;transform:translateX(-50%);
+  background:rgba(201,168,76,0.96);color:var(--navy);
+  border-radius:20px;padding:8px 20px;font-size:13px;font-weight:700;
+  pointer-events:none;opacity:0;transition:opacity 0.3s;
+  z-index:9999;white-space:nowrap;box-shadow:0 4px 20px rgba(0,0,0,0.4);
+}
+.toast.show{opacity:1;}
+
+/* ===== WIN OVERLAY ===== */
+.win-overlay{
+  position:fixed;top:0;left:0;right:0;bottom:0;
+  background:rgba(0,0,0,0.88);display:none;
+  align-items:center;justify-content:center;
+  z-index:999;flex-direction:column;
+}
+.win-overlay.show{display:flex;}
+.win-card{
+  background:var(--navy2);border:2px solid var(--gold2);
+  border-radius:22px;padding:36px 44px;text-align:center;
+  box-shadow:0 0 40px rgba(255,215,0,0.2);
+}
+.win-emoji{font-size:64px;margin-bottom:10px;}
+.win-title{font-family:'Playfair Display',serif;font-size:26px;color:var(--gold2);margin-bottom:6px;}
+.win-coins{font-size:18px;color:var(--white);margin-bottom:18px;}
+.win-btn{
+  background:linear-gradient(135deg,#e8c96a,#C9A84C);border:none;
+  border-radius:12px;padding:13px 36px;font-size:16px;
+  font-weight:700;color:var(--navy);cursor:pointer;letter-spacing:1px;
+}
+
+/* ===== PAUSE OVERLAY ===== */
+.pause-overlay{
+  position:fixed;top:0;left:0;right:0;bottom:0;
+  background:rgba(0,0,0,0.88);display:none;
+  align-items:center;justify-content:center;
+  z-index:998;flex-direction:column;gap:12px;
+}
+.pause-overlay.show{display:flex;}
+.pause-card{
+  background:var(--navy2);border:2px solid var(--gold);
+  border-radius:20px;padding:30px 40px;text-align:center;min-width:220px;
+}
+.pause-title{font-family:'Playfair Display',serif;font-size:22px;color:var(--gold2);margin-bottom:16px;}
+.pause-btn-row{display:flex;flex-direction:column;gap:10px;}
+.pause-action{
+  background:var(--navy3);border:1.5px solid var(--gold);
+  border-radius:10px;padding:11px 20px;cursor:pointer;
+  font-size:14px;color:var(--white);font-weight:600;
+}
+.pause-action:hover{background:rgba(201,168,76,0.15);}
+
+/* ===== ONBOARDING ===== */
+#screen-onboard{background:radial-gradient(ellipse at 50% 20%,#1a2460 0%,var(--navy) 70%);}
+.ob-hero{
+  background:radial-gradient(ellipse at 50% 40%,#1e2d6a 0%,transparent 70%);
+  padding:20px 16px 8px;text-align:center;position:relative;
+}
+.ob-top{
+  position:absolute;top:12px;right:12px;
+  display:flex;align-items:center;gap:4px;
+  background:var(--navy3);border:1px solid var(--gold);
+  border-radius:20px;padding:4px 10px;
+  font-size:13px;font-weight:700;color:var(--gold2);
+}
+.ob-logo{font-family:'Playfair Display',serif;font-size:30px;font-weight:900;color:var(--gold2);letter-spacing:3px;}
+.ob-sub{font-size:13px;color:rgba(255,255,255,0.8);letter-spacing:2px;margin-bottom:10px;}
+.hotel-sign{
+  background:var(--navy3);border:2px solid var(--gold);border-radius:12px;
+  padding:8px 20px;display:inline-block;margin-bottom:6px;
+}
+.hotel-sign-name{font-family:'Playfair Display',serif;font-size:18px;color:var(--gold2);letter-spacing:2px;}
+.hotel-sign-city{font-size:10px;color:var(--gold3);letter-spacing:3px;text-transform:uppercase;}
+.concierge-big{font-size:64px;line-height:1.1;margin:6px 0;}
+.ob-body{padding:18px 14px;overflow-y:auto;flex:1;}
+.sec-deco{
+  display:flex;align-items:center;gap:8px;margin-bottom:10px;
+  font-size:10px;color:var(--gold);letter-spacing:2px;text-transform:uppercase;font-weight:600;
+}
+.sec-deco::before,.sec-deco::after{content:'';flex:1;height:1px;background:var(--gold);}
+.style-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:18px;}
+.city-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:18px;}
+.sel-card{
+  border:2px solid rgba(201,168,76,0.3);border-radius:10px;
+  overflow:hidden;cursor:pointer;transition:border-color 0.2s,transform 0.1s;
+  position:relative;background:var(--navy3);
+}
+.sel-card.selected{border-color:var(--gold2);}
+.sel-card:active{transform:scale(0.97);}
+.sel-img{
+  width:100%;aspect-ratio:1;display:flex;align-items:center;justify-content:center;
+  font-size:28px;background:linear-gradient(135deg,#1a2460,#0f1535);
+}
+.sel-city-img{
+  width:100%;aspect-ratio:1;display:flex;align-items:center;justify-content:center;
+  font-size:22px;background:linear-gradient(135deg,#1a2460,#0f1535);
+}
+.sel-label{font-size:9px;text-align:center;padding:4px 2px;color:var(--gold3);letter-spacing:0.5px;text-transform:uppercase;font-weight:600;}
+.chk-badge{
+  position:absolute;bottom:22px;left:50%;transform:translateX(-50%);
+  width:18px;height:18px;background:var(--gold2);border-radius:50%;
+  display:none;align-items:center;justify-content:center;font-size:10px;color:var(--navy);
+}
+.selected .chk-badge{display:flex;}
+.letsgo-btn{
+  display:block;width:100%;padding:16px;
+  background:linear-gradient(135deg,#e8c96a,#C9A84C);
+  border:none;border-radius:14px;cursor:pointer;
+  font-family:'Playfair Display',serif;font-size:18px;font-weight:700;
+  color:var(--navy);letter-spacing:2px;transition:transform 0.1s;
+  margin-bottom:20px;box-shadow:0 4px 20px rgba(201,168,76,0.3);
+}
+.letsgo-btn:active{transform:scale(0.98);}
+
+/* ===== GAMEPLAY ===== */
+#screen-game{background:radial-gradient(ellipse at 50% 0%,#1a2460 0%,var(--navy) 60%);}
+.hotel-bldg{
+  margin:8px 10px 0;
+  background:linear-gradient(180deg,#1a2460 0%,#111840 100%);
+  border:1.5px solid rgba(201,168,76,0.4);border-radius:14px;
+  overflow:hidden;
+}
+.hotel-top-sign{
+  text-align:center;padding:8px 12px;
+  border-bottom:1px solid rgba(201,168,76,0.2);
+  background:rgba(0,0,0,0.2);
+}
+.hotel-name-g{font-family:'Playfair Display',serif;font-size:16px;color:var(--gold2);letter-spacing:2px;}
+.hotel-city-g{font-size:9px;color:var(--gold3);letter-spacing:3px;text-transform:uppercase;}
+.floors-wrap{padding:6px 8px 0;}
+.floor-row{display:flex;align-items:center;gap:4px;margin-bottom:6px;}
+.fl-num{font-size:11px;color:var(--gold3);font-weight:600;min-width:13px;text-align:center;}
+.doors-row{display:flex;gap:4px;flex:1;}
+.door{
+  flex:1;aspect-ratio:0.58;border-radius:22px 22px 0 0;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  position:relative;font-size:12px;font-weight:700;
+  transition:opacity 0.4s,transform 0.4s;
+}
+.door-off{background:#141830;border:1.5px solid #22274a;color:rgba(255,255,255,0.25);}
+.door-pink{background:rgba(255,107,157,.14);border:2px solid var(--pink);color:var(--pink);box-shadow:0 0 10px rgba(255,107,157,.35);}
+.door-gold2{background:rgba(255,215,0,.1);border:2px solid var(--gold2);color:var(--gold2);box-shadow:0 0 10px rgba(255,215,0,.35);}
+.door-green{background:rgba(76,175,80,.1);border:2px solid var(--green);color:var(--green);box-shadow:0 0 10px rgba(76,175,80,.35);}
+.door-blue{background:rgba(79,195,247,.1);border:2px solid var(--blue);color:var(--blue);box-shadow:0 0 10px rgba(79,195,247,.35);}
+.door-purple{background:rgba(156,39,176,.1);border:2px solid var(--purple);color:var(--purple);box-shadow:0 0 10px rgba(156,39,176,.35);}
+.door-cap{font-size:15px;font-weight:800;}
+.door.done{opacity:0.15;transform:scaleY(0.08);}
+.lobby-strip{
+  background:#0d1228;border-top:1px solid rgba(201,168,76,.25);
+  padding:7px 12px 5px;display:flex;align-items:center;justify-content:space-between;
+}
+.gst-badge{background:var(--navy3);border:1.5px solid var(--gold);border-radius:8px;padding:3px 10px;text-align:center;}
+.gst-num{font-size:18px;font-weight:700;color:var(--white);}
+.gst-lbl{font-size:8px;color:var(--gold3);text-transform:uppercase;letter-spacing:1px;}
+.concierge-desk{display:flex;flex-direction:column;align-items:center;font-size:28px;}
+.desk-lbl{font-size:8px;color:var(--gold3);letter-spacing:2px;text-transform:uppercase;}
+
+/* Queues */
+.queues-area{padding:8px 10px 4px;}
+.q-row{
+  display:flex;align-items:center;gap:6px;
+  margin-bottom:8px;cursor:pointer;
+  border-radius:10px;padding:5px 7px;
+  transition:all 0.18s;position:relative;
+  border:2px solid transparent;
+}
+.q-row.sel{border-color:var(--gold2);background:rgba(255,215,0,0.06);}
+.q-row.done{opacity:0.25;pointer-events:none;}
+.q-row.blocked{opacity:0.6;}
+.arrow-blk{
+  width:34px;height:34px;border-radius:8px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:17px;flex-shrink:0;font-weight:700;
+  transition:transform 0.2s;
+}
+.q-row.sel .arrow-blk{transform:scale(1.1);}
+.guests-line{display:flex;gap:3px;flex-wrap:nowrap;}
+.g-head{
+  width:22px;height:22px;border-radius:50% 50% 40% 40%;
+  flex-shrink:0;transition:transform 0.1s;
+}
+.q-row.sel .g-head{transform:translateY(-2px);}
+.block-hint{font-size:10px;color:rgba(255,100,100,0.7);margin-left:auto;flex-shrink:0;}
+
+/* Action bar */
+.action-bar{
+  display:flex;align-items:center;justify-content:center;
+  gap:6px;padding:8px 10px 4px;background:var(--navy2);
+}
+.act-btn{
+  display:flex;flex-direction:column;align-items:center;
+  background:var(--navy3);border:1.5px solid rgba(201,168,76,.4);
+  border-radius:12px;padding:6px 7px;cursor:pointer;
+  font-size:9px;color:var(--gold3);min-width:52px;
+  position:relative;transition:transform 0.12s;
+}
+.act-btn:active{transform:scale(0.93);}
+.act-ico{font-size:19px;margin-bottom:2px;}
+.act-cnt{
+  position:absolute;top:3px;right:5px;
+  font-size:9px;color:var(--gold2);font-weight:700;
+}
+.act-main{
+  background:linear-gradient(135deg,#e8c96a,#C9A84C);
+  border-color:var(--gold2);color:var(--navy);
+  border-radius:50%;width:62px;height:62px;min-width:62px;
+  font-size:11px;font-weight:700;padding:0;
+}
+.act-main .act-ico{font-size:13px;color:var(--navy);}
+
+/* ===== SHOP ===== */
+#screen-shop{}
+.shop-sec-title{
+  display:flex;align-items:center;gap:8px;
+  padding:14px 14px 6px;justify-content:center;
+  font-family:'Playfair Display',serif;font-size:20px;color:var(--gold2);
+}
+.shop-sec-title span{font-size:13px;}
+.shop-sub{text-align:center;font-size:11px;color:rgba(255,255,255,0.45);margin-bottom:10px;}
+.shop-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:0 10px 14px;}
+.shop-card{
+  background:var(--navy3);border:1.5px solid rgba(201,168,76,.35);
+  border-radius:12px;overflow:hidden;display:flex;flex-direction:column;
+}
+.shop-img{
+  aspect-ratio:1;display:flex;align-items:center;justify-content:center;
+  font-size:38px;background:linear-gradient(135deg,#1a2460,#0f1535);
+  position:relative;
+}
+.nv-stamp{
+  position:absolute;bottom:4px;right:4px;background:var(--gold);
+  border-radius:50%;width:26px;height:26px;display:flex;align-items:center;
+  justify-content:center;font-size:7px;color:var(--navy);font-weight:700;
+  text-align:center;line-height:1.1;
+}
+.shop-body{padding:5px 5px 0;flex:1;}
+.shop-name{font-size:9px;color:var(--gold3);text-transform:uppercase;letter-spacing:.5px;font-weight:600;text-align:center;}
+.shop-desc{font-size:9px;color:rgba(255,255,255,.45);text-align:center;margin:2px 0;line-height:1.3;}
+.price-btn{
+  display:flex;align-items:center;justify-content:center;gap:4px;
+  background:var(--navy);border:1px solid var(--gold);
+  border-radius:8px;padding:4px 4px;margin:4px 5px 3px;
+  cursor:pointer;font-size:12px;font-weight:700;color:var(--gold2);
+  transition:background 0.15s;
+}
+.price-btn:hover{background:rgba(201,168,76,.15);}
+.price-btn.bought{background:rgba(76,175,80,.15);border-color:var(--green);color:var(--green);pointer-events:none;}
+.redeem-lnk{font-size:8px;color:rgba(255,255,255,.3);text-align:center;padding-bottom:5px;}
+.gold-div{
+  display:flex;align-items:center;gap:8px;padding:4px 14px 0;
+  font-family:'Playfair Display',serif;font-size:10px;color:var(--gold);letter-spacing:2px;
+}
+.gold-div::before,.gold-div::after{content:'';flex:1;height:1px;background:rgba(201,168,76,.4);}
+
+/* ===== JOURNAL ===== */
+.journal-wrap{
+  background:linear-gradient(135deg,#5c3d1a,#3d2a0e);
+  margin:10px;border-radius:12px;
+  border:2px solid rgba(201,168,76,.5);
+  overflow:hidden;position:relative;padding-left:18px;
+}
+.j-rings{
+  position:absolute;left:0;top:0;bottom:0;width:18px;
+  background:#2a1a08;display:flex;flex-direction:column;
+  align-items:center;justify-content:space-around;padding:14px 0;
+}
+.j-ring{width:12px;height:12px;border:2px solid var(--gold);border-radius:50%;}
+.j-hdr{
+  background:linear-gradient(135deg,#2a1a08,#3d2a0e);
+  padding:14px;text-align:center;border-bottom:1px solid rgba(201,168,76,.3);
+}
+.j-title{font-family:'Playfair Display',serif;font-size:18px;color:var(--gold2);letter-spacing:2px;}
+.j-title2{font-family:'Playfair Display',serif;font-size:11px;color:var(--gold3);letter-spacing:3px;}
+.j-sub{font-size:10px;color:rgba(255,255,255,.45);margin-top:4px;}
+.coll-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;padding:10px;}
+.coll-card{border-radius:9px;overflow:hidden;border:1.5px solid rgba(201,168,76,.3);background:#2a1a08;position:relative;}
+.coll-card.unlocked{border-color:var(--gold2);}
+.coll-img{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:34px;background:linear-gradient(135deg,#3d2a0e,#2a1a08);}
+.coll-card.locked .coll-img{filter:brightness(0.35) grayscale(.4);}
+.coll-name{font-size:8px;text-align:center;padding:3px 2px 1px;color:var(--gold3);text-transform:uppercase;letter-spacing:.5px;font-weight:600;}
+.coll-cnt{font-size:8px;text-align:center;color:rgba(255,255,255,.35);padding-bottom:3px;}
+.chk-ov{position:absolute;top:3px;right:3px;width:16px;height:16px;background:var(--gold2);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;color:var(--navy);}
+.lock-ov{position:absolute;top:3px;right:3px;width:16px;height:16px;background:rgba(201,168,76,.18);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;color:var(--gold);}
+.prog-wrap{padding:6px 10px 6px;display:flex;align-items:center;gap:7px;}
+.prog-lbl{font-size:9px;color:var(--gold3);text-transform:uppercase;letter-spacing:1px;white-space:nowrap;}
+.prog-track{flex:1;height:8px;background:rgba(255,255,255,.1);border-radius:4px;overflow:hidden;}
+.prog-fill{height:100%;background:linear-gradient(90deg,#C9A84C,#FFD700);border-radius:4px;}
+.prog-txt{font-size:11px;color:var(--gold2);font-weight:700;white-space:nowrap;}
+.gift-btn{width:30px;height:30px;background:transparent;border:1px solid var(--gold);border-radius:7px;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;}
+
+/* ===== VISIT ===== */
+.visit-banner-wrap{text-align:center;padding:10px 12px 6px;}
+.visiting-banner{
+  background:linear-gradient(135deg,#e8c96a,#C9A84C);
+  border-radius:20px;padding:5px 22px;
+  font-size:11px;font-weight:700;color:var(--navy);
+  letter-spacing:2px;text-transform:uppercase;display:inline-block;
+}
+.visit-body{padding:0 10px 10px;position:relative;}
+.friend-av{
+  position:absolute;left:14px;top:8px;z-index:10;
+  display:flex;flex-direction:column;align-items:center;gap:3px;
+}
+.f-circle{
+  width:50px;height:50px;border-radius:50%;
+  background:linear-gradient(135deg,#1a2460,#4FC3F7);
+  border:2px solid var(--gold2);display:flex;align-items:center;justify-content:center;font-size:26px;
+}
+.f-tag{background:var(--navy);border:1px solid var(--gold);border-radius:7px;padding:2px 7px;font-size:10px;font-weight:600;}
+.hotel-ext{
+  background:linear-gradient(180deg,#0d1a3a,#0a0e2a);
+  border:2px solid rgba(201,168,76,.4);border-radius:14px;
+  overflow:hidden;margin-bottom:10px;
+}
+.h-ext-hdr{text-align:center;padding:10px 12px 6px;}
+.h-ext-name{
+  font-family:'Playfair Display',serif;font-size:15px;color:var(--gold2);
+  letter-spacing:2px;background:linear-gradient(135deg,#1a1200,#2a2000);
+  border:1.5px solid var(--gold2);border-radius:7px;padding:5px 16px;
+  display:inline-block;
+}
+.h-floors{padding:0 8px 6px;}
+.h-floor-r{display:flex;align-items:center;gap:3px;margin-bottom:3px;}
+.h-fl-n{font-size:10px;color:var(--gold3);min-width:13px;text-align:center;}
+.h-win{
+  flex:1;aspect-ratio:.85;background:rgba(201,168,76,.07);
+  border:1px solid rgba(201,168,76,.2);border-radius:10px 10px 0 0;
+  display:flex;align-items:center;justify-content:center;font-size:18px;
+}
+.h-win.lit{background:rgba(255,200,100,.1);}
+.h-entrance{text-align:center;padding:8px;border-top:1px solid rgba(201,168,76,.2);background:rgba(0,0,0,.2);}
+.say-hello{
+  background:linear-gradient(135deg,#e8c96a,#C9A84C);border:none;
+  border-radius:11px;padding:11px 30px;font-size:14px;font-weight:700;
+  color:var(--navy);cursor:pointer;letter-spacing:1px;
+}
+.visit-int{
+  background:var(--navy3);border:1.5px solid rgba(201,168,76,.3);
+  border-radius:14px;overflow:hidden;padding:10px;
+  margin-bottom:10px;display:none;
+}
+.visit-int.show{display:block;}
+.int-name-banner{
+  font-family:'Playfair Display',serif;font-size:14px;color:var(--gold2);
+  text-align:center;border:1.5px solid var(--gold);border-radius:7px;
+  padding:5px;display:block;margin-bottom:8px;
+}
+.int-scene{
+  background:linear-gradient(135deg,#2a1a08,#1a1200);
+  border-radius:9px;padding:18px 12px;text-align:center;
+  margin-bottom:8px;position:relative;min-height:150px;
+  display:flex;align-items:center;justify-content:center;flex-direction:column;gap:7px;
+}
+.int-ambiance{font-size:12px;color:rgba(255,255,255,.4);margin-bottom:4px;}
+.eiffel-frame{
+  border:3px solid var(--gold2);border-radius:6px;padding:10px 14px;
+  font-size:52px;background:rgba(0,0,0,.3);position:relative;
+}
+.frame-badge{
+  position:absolute;top:-9px;right:-9px;background:var(--gold2);border-radius:50%;
+  width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-size:11px;
+}
+.coll-lbl{font-size:9px;color:var(--gold3);letter-spacing:1px;background:rgba(0,0,0,.5);padding:2px 8px;border-radius:4px;}
+.visit-acts{display:flex;gap:8px;align-items:center;justify-content:center;}
+.va-btn{
+  display:flex;flex-direction:column;align-items:center;
+  background:var(--navy2);border:1.5px solid var(--gold);
+  border-radius:50%;width:58px;height:58px;cursor:pointer;
+  font-size:20px;justify-content:center;gap:0;
+}
+.va-sub{font-size:8px;color:var(--gold3);}
+.va-cost{font-size:8px;color:var(--gold2);font-weight:700;}
+.room-info-btn{
+  flex:1;background:var(--navy2);border:1.5px solid var(--gold);
+  border-radius:9px;padding:8px;cursor:pointer;
+  text-align:center;font-size:11px;color:var(--gold3);
+  display:flex;align-items:center;justify-content:center;gap:4px;
+}
+
+/* ===== RANKING ===== */
+.ranking-bg{
+  background:radial-gradient(ellipse at 50% 0%,#1a2460 0%,var(--navy) 65%);
+  padding:10px 10px 0;
+}
+.r-title{font-family:'Playfair Display',serif;font-size:26px;color:var(--gold2);text-align:center;letter-spacing:2px;}
+.resets-badge{
+  background:var(--navy2);border:1px solid rgba(201,168,76,.4);
+  border-radius:20px;padding:4px 14px;font-size:10px;color:var(--white);
+  display:flex;width:fit-content;margin:6px auto 10px;align-items:center;gap:4px;
+}
+.podium-area{display:flex;align-items:flex-end;justify-content:center;gap:6px;padding:0 6px 6px;}
+.pod-player{display:flex;flex-direction:column;align-items:center;gap:3px;}
+.pod-av{
+  width:50px;height:50px;border-radius:50%;
+  background:linear-gradient(135deg,#1a2460,#4FC3F7);
+  border:2.5px solid silver;display:flex;align-items:center;justify-content:center;font-size:26px;
+}
+.pod-av.gld{border-color:var(--gold2);width:62px;height:62px;font-size:34px;}
+.pod-av.brz{border-color:#cd7f32;}
+.pod-trophy{font-size:26px;}
+.pod-trophy.big{font-size:38px;}
+.pod-name{font-size:11px;font-weight:600;}
+.pod-name.big{font-size:13px;}
+.pod-pts{font-size:10px;color:var(--gold3);background:var(--navy3);border-radius:5px;padding:2px 7px;}
+.pod-block{border-radius:5px 5px 0 0;width:82px;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:700;color:rgba(255,255,255,.25);}
+.pod-block.gld{height:48px;background:linear-gradient(180deg,#3d3010,#2a1f08);border:1px solid var(--gold2);}
+.pod-block.slv{height:33px;background:linear-gradient(180deg,#2a2a2a,#1a1a1a);border:1px solid silver;}
+.pod-block.brz{height:22px;background:linear-gradient(180deg,#3d2008,#2a1608);border:1px solid #cd7f32;}
+.rank-list{padding:6px 10px;}
+.rank-row{
+  display:flex;align-items:center;gap:9px;
+  padding:9px 11px;border-radius:9px;margin-bottom:5px;
+  background:var(--navy3);border:1px solid rgba(255,255,255,.05);
+}
+.rank-row.me{background:rgba(201,168,76,.12);border-color:var(--gold);}
+.rk-num{font-size:13px;font-weight:700;color:rgba(255,255,255,.35);min-width:17px;text-align:center;}
+.rank-row.me .rk-num{color:var(--gold2);}
+.rk-av{
+  width:34px;height:34px;border-radius:50%;
+  background:linear-gradient(135deg,#1a2460,#4FC3F7);
+  display:flex;align-items:center;justify-content:center;font-size:18px;
+  border:1.5px solid rgba(201,168,76,.3);flex-shrink:0;
+}
+.rk-name{font-size:13px;font-weight:500;flex:1;}
+.rk-coins{font-size:12px;color:var(--gold2);font-weight:600;display:flex;align-items:center;gap:2px;}
+.rk-hotel{width:30px;height:30px;border-radius:5px;background:var(--navy2);display:flex;align-items:center;justify-content:center;font-size:15px;}
+</style>
+</head>
+<body>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- WIN OVERLAY -->
+<div class="win-overlay" id="winOverlay">
+  <div class="win-card">
+    <div class="win-emoji">🏆</div>
+    <div class="win-title">Level Complete!</div>
+    <div class="win-coins" id="winCoinsMsg">+50 Novo Coins 🪙</div>
+    <button class="win-btn" onclick="nextLevel()">NEXT LEVEL ▶</button>
+  </div>
+</div>
+
+<!-- PAUSE OVERLAY -->
+<div class="pause-overlay" id="pauseOverlay">
+  <div class="pause-card">
+    <div class="pause-title">⏸ PAUSED</div>
+    <div class="pause-btn-row">
+      <div class="pause-action" onclick="closePause()">▶ Resume</div>
+      <div class="pause-action" onclick="navigate('shop')">🛒 Shop</div>
+      <div class="pause-action" onclick="navigate('ranking')">🏆 Ranking</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== ONBOARDING ===================== -->
+<div class="screen active" id="screen-onboard">
+  <div class="ob-hero">
+    <div class="ob-top">🪙 <span id="ob-coins">1,250</span></div>
+    <div class="ob-logo">NOVO✦</div>
+    <div class="ob-sub">Sort &amp; Stay</div>
+    <div class="hotel-sign">
+      <div class="hotel-sign-name">NOVOTEL</div>
+      <div class="hotel-sign-city" id="ob-city-name">Tokyo Shinjuku</div>
+    </div>
+    <div class="concierge-big">🧑‍✈️</div>
+  </div>
+  <div class="ob-body">
+    <div style="text-align:center;margin-bottom:14px;">
+      <div style="font-size:15px;font-weight:600;">Customize Your Hotel</div>
+      <div style="font-size:11px;color:rgba(255,255,255,.4);">Choose your hotel style and city</div>
+    </div>
+    <div class="sec-deco">Choose Hotel Style</div>
+    <div class="style-grid">
+      <div class="sel-card selected" data-style="Modern" onclick="selectStyle(this)">
+        <div class="sel-img">🏢</div>
+        <div class="chk-badge">✓</div>
+        <div class="sel-label">Modern</div>
+      </div>
+      <div class="sel-card" data-style="Classic" onclick="selectStyle(this)">
+        <div class="sel-img">🏛️</div>
+        <div class="chk-badge">✓</div>
+        <div class="sel-label">Classic</div>
+      </div>
+      <div class="sel-card" data-style="Traditional" onclick="selectStyle(this)">
+        <div class="sel-img">🏯</div>
+        <div class="chk-badge">✓</div>
+        <div class="sel-label">Traditional</div>
+      </div>
+    </div>
+    <div class="sec-deco">Choose City</div>
+    <div class="city-grid">
+      <div class="sel-card selected" data-city="Tokyo" onclick="selectCity(this,'TOKYO SHINJUKU')">
+        <div class="sel-city-img">🗼</div>
+        <div class="chk-badge">✓</div>
+        <div class="sel-label">Tokyo</div>
+      </div>
+      <div class="sel-card" data-city="Paris" onclick="selectCity(this,'PARIS OPÉRA')">
+        <div class="sel-city-img">🗺️</div>
+        <div class="chk-badge">✓</div>
+        <div class="sel-label">Paris</div>
+      </div>
+      <div class="sel-card" data-city="New York" onclick="selectCity(this,'NEW YORK TIMES SQ')">
+        <div class="sel-city-img">🗽</div>
+        <div class="chk-badge">✓</div>
+        <div class="sel-label">New York</div>
+      </div>
+      <div class="sel-card" data-city="Bangkok" onclick="selectCity(this,'BANGKOK SUKHUMVIT')">
+        <div class="sel-city-img">🛕</div>
+        <div class="chk-badge">✓</div>
+        <div class="sel-label">Bangkok</div>
+      </div>
+    </div>
+    <button class="letsgo-btn" onclick="startGame()">LET'S GO! ✦</button>
+  </div>
+</div>
+
+<!-- ===================== GAMEPLAY ===================== -->
+<div class="screen" id="screen-game">
+  <div class="topbar">
+    <div class="moves-box">
+      <div class="moves-label">Moves</div>
+      <div class="moves-num" id="movesNum">24</div>
+      <div class="stars-row"><span class="star">⭐</span><span class="star">⭐</span><span class="star">⭐</span></div>
+    </div>
+    <div class="logo-c">
+      <div class="logo-novo">NOVO✦</div>
+      <div class="logo-sub">Sort &amp; Stay</div>
+    </div>
+    <div class="topbar-right">
+      <div class="coins-badge">🪙 <span id="coinsGame">1,250</span></div>
+      <button class="pause-btn" onclick="openPause()">⏸</button>
+    </div>
+  </div>
+  <div class="scroll-body">
+    <div class="hotel-bldg">
+      <div class="hotel-top-sign">
+        <div class="hotel-name-g">NOVOTEL</div>
+        <div class="hotel-city-g" id="hotelCityGame">TOKYO SHINJUKU</div>
+      </div>
+      <div class="floors-wrap" id="floorsWrap"></div>
+      <div class="lobby-strip">
+        <div class="gst-badge">
+          <div class="gst-num" id="guestsCount">17</div>
+          <div class="gst-lbl">Guests</div>
+        </div>
+        <div class="concierge-desk">
+          <div>🧑‍✈️</div>
+          <div class="desk-lbl">Novotel</div>
+        </div>
+        <div style="font-size:24px;">🧳</div>
+      </div>
+    </div>
+    <div class="queues-area" id="queuesArea"></div>
+    <div class="action-bar">
+      <div class="act-btn" onclick="doShuffle()">
+        <div class="act-ico">🔀</div>
+        <div>Shuffle</div>
+        <span class="act-cnt" id="shuffleCnt">3</span>
+      </div>
+      <div class="act-btn" onclick="doUndo()">
+        <div class="act-ico">↩️</div>
+        <div>Undo</div>
+        <span class="act-cnt" id="undoCnt">3</span>
+      </div>
+      <div class="act-btn act-main" onclick="addMoves()">
+        <div class="act-ico">+5</div>
+        <div>Moves</div>
+      </div>
+      <div class="act-btn" onclick="doVIP()">
+        <div class="act-ico">🛎️</div>
+        <div>VIP</div>
+        <span class="act-cnt" id="vipCnt">1</span>
+      </div>
+      <div class="act-btn" onclick="doHint()">
+        <div class="act-ico">💡</div>
+        <div>Hint</div>
+        <span class="act-cnt" id="hintCnt">2</span>
+      </div>
+    </div>
+  </div>
+  <div class="bottom-nav">
+    <button class="nav-item active" onclick="navigate('game')"><span class="ni">🔔</span>LOBBY</button>
+    <button class="nav-item" onclick="navigate('journal')"><span class="ni">📔</span>JOURNAL</button>
+    <button class="nav-item" onclick="navigate('visit')"><span class="ni">👥</span>VISIT<span class="nav-dot"></span></button>
+    <button class="nav-item" onclick="navigate('shop')"><span class="ni">🛒</span>SHOP</button>
+    <button class="nav-item" onclick="navigate('ranking')"><span class="ni">🏆</span>RANKING</button>
+  </div>
+</div>
+
+<!-- ===================== SHOP ===================== -->
+<div class="screen" id="screen-shop">
+  <div class="topbar">
+    <div class="moves-box"><div class="moves-label">Moves</div><div class="moves-num" id="movesSh">24</div><div class="stars-row"><span class="star">⭐</span><span class="star">⭐</span><span class="star">⭐</span></div></div>
+    <div class="logo-c"><div class="logo-novo">NOVO✦</div><div class="logo-sub">Sort &amp; Stay</div></div>
+    <div class="topbar-right"><div class="coins-badge">🪙 <span id="coinsShop">1,250</span></div><button class="pause-btn" onclick="openPause()">⏸</button></div>
+  </div>
+  <div class="scroll-body">
+    <div class="shop-sec-title"><span>✦</span> REAL LIFE REWARDS <span>✦</span></div>
+    <div class="shop-sub">Treat yourself with real Novotel experiences</div>
+    <div class="shop-grid">
+      <div class="shop-card">
+        <div class="shop-img">🥐<div class="nv-stamp">N</div></div>
+        <div class="shop-body">
+          <div class="shop-name">Delicious Breakfast</div>
+          <div class="shop-desc">Start your day the Novotel way</div>
+          <div class="price-btn" id="buy-breakfast" onclick="buyItem('breakfast',150,'buy-breakfast')">🪙 150</div>
+          <div class="redeem-lnk">Redeem on Novotel.com ↗</div>
+        </div>
+      </div>
+      <div class="shop-card">
+        <div class="shop-img">💆<div class="nv-stamp">N</div></div>
+        <div class="shop-body">
+          <div class="shop-name">Relax &amp; Recharge</div>
+          <div class="shop-desc">Enjoy a 60-min spa treatment</div>
+          <div class="price-btn" id="buy-spa" onclick="buyItem('spa',250,'buy-spa')">🪙 250</div>
+          <div class="redeem-lnk">Redeem on Novotel.com ↗</div>
+        </div>
+      </div>
+      <div class="shop-card">
+        <div class="shop-img">🛏️<div class="nv-stamp">N</div></div>
+        <div class="shop-body">
+          <div class="shop-name">A Night On Us</div>
+          <div class="shop-desc">Redeem a free night stay</div>
+          <div class="price-btn" id="buy-night" onclick="buyItem('night',300,'buy-night')">🪙 300</div>
+          <div class="redeem-lnk">Redeem on Novotel.com ↗</div>
+        </div>
+      </div>
+    </div>
+    <div class="gold-div">✦ UPGRADE YOUR HOTEL ✦</div>
+    <div class="shop-sub" style="margin-top:8px;">Spend your Novo Coins to build the hotel of your dreams</div>
+    <div class="shop-grid">
+      <div class="shop-card">
+        <div class="shop-img">🪑</div>
+        <div class="shop-body">
+          <div class="shop-name">Luxury Armchair</div>
+          <div class="shop-desc">Elegant comfort for your guests</div>
+          <div class="price-btn" id="buy-chair" onclick="buyItem('chair',80,'buy-chair')">🪙 80</div>
+        </div>
+      </div>
+      <div class="shop-card">
+        <div class="shop-img">🏊</div>
+        <div class="shop-body">
+          <div class="shop-name">Rooftop Pool</div>
+          <div class="shop-desc">A stunning view from above</div>
+          <div class="price-btn" id="buy-pool" onclick="buyItem('pool',200,'buy-pool')">🪙 200</div>
+        </div>
+      </div>
+      <div class="shop-card">
+        <div class="shop-img">🕯️</div>
+        <div class="shop-body">
+          <div class="shop-name">Grand Chandelier</div>
+          <div class="shop-desc">Add a touch of timeless luxury</div>
+          <div class="price-btn" id="buy-chandelier" onclick="buyItem('chandelier',120,'buy-chandelier')">🪙 120</div>
+        </div>
+      </div>
+    </div>
+    <div style="height:16px;"></div>
+  </div>
+  <div class="bottom-nav">
+    <button class="nav-item" onclick="navigate('game')"><span class="ni">🔔</span>LOBBY</button>
+    <button class="nav-item" onclick="navigate('journal')"><span class="ni">📔</span>JOURNAL</button>
+    <button class="nav-item" onclick="navigate('visit')"><span class="ni">👥</span>VISIT<span class="nav-dot"></span></button>
+    <button class="nav-item active" onclick="navigate('shop')"><span class="ni">🛒</span>SHOP</button>
+    <button class="nav-item" onclick="navigate('ranking')"><span class="ni">🏆</span>RANKING</button>
+  </div>
+</div>
+
+<!-- ===================== JOURNAL ===================== -->
+<div class="screen" id="screen-journal">
+  <div class="topbar">
+    <div class="moves-box"><div class="moves-label">Moves</div><div class="moves-num" id="movesJo">24</div><div class="stars-row"><span class="star">⭐</span><span class="star">⭐</span><span class="star">⭐</span></div></div>
+    <div class="logo-c"><div class="logo-novo">NOVO✦</div><div class="logo-sub">Sort &amp; Stay</div></div>
+    <div class="topbar-right"><div class="coins-badge">🪙 <span id="coinsJournal">1,250</span></div><button class="pause-btn" onclick="openPause()">⏸</button></div>
+  </div>
+  <div class="scroll-body">
+    <div class="journal-wrap">
+      <div class="j-rings">
+        <div class="j-ring"></div><div class="j-ring"></div><div class="j-ring"></div>
+        <div class="j-ring"></div><div class="j-ring"></div><div class="j-ring"></div>
+      </div>
+      <div class="j-hdr">
+        <div class="j-title">TRAVEL JOURNAL</div>
+        <div class="j-title2">COLLECTION</div>
+        <div class="j-sub">✦ Collect souvenirs from around the world ✦</div>
+      </div>
+      <div class="coll-grid">
+        <div class="coll-card unlocked"><div class="coll-img">🗼</div><div class="chk-ov">✓</div><div class="coll-name">Eiffel Tower</div><div class="coll-cnt">Paris 1/1</div></div>
+        <div class="coll-card unlocked"><div class="coll-img">🏮</div><div class="chk-ov">✓</div><div class="coll-name">Tokyo Lantern</div><div class="coll-cnt">Tokyo 1/1</div></div>
+        <div class="coll-card unlocked"><div class="coll-img">🏗️</div><div class="chk-ov">✓</div><div class="coll-name">Dubai Ornament</div><div class="coll-cnt">Dubai 1/1</div></div>
+        <div class="coll-card unlocked"><div class="coll-img">🗽</div><div class="chk-ov">✓</div><div class="coll-name">NY Skyline</div><div class="coll-cnt">New York 1/1</div></div>
+        <div class="coll-card locked"><div class="coll-img">🏛️</div><div class="lock-ov">🔒</div><div class="coll-name">Santorini</div><div class="coll-cnt">0/1</div></div>
+        <div class="coll-card locked"><div class="coll-img">📞</div><div class="lock-ov">🔒</div><div class="coll-name">London Booth</div><div class="coll-cnt">0/1</div></div>
+        <div class="coll-card locked"><div class="coll-img">🏝️</div><div class="lock-ov">🔒</div><div class="coll-name">Maldives</div><div class="coll-cnt">0/1</div></div>
+        <div class="coll-card locked"><div class="coll-img">🔺</div><div class="lock-ov">🔒</div><div class="coll-name">Egypt Pyramid</div><div class="coll-cnt">0/1</div></div>
+        <div class="coll-card locked"><div class="coll-img">🎭</div><div class="lock-ov">🔒</div><div class="coll-name">Sydney Opera</div><div class="coll-cnt">0/1</div></div>
+      </div>
+      <div class="prog-wrap">
+        <div class="prog-lbl">Collection Progress</div>
+        <div class="prog-track"><div class="prog-fill" style="width:33%"></div></div>
+        <div class="prog-txt">4/12</div>
+        <button class="gift-btn">🎁</button>
+      </div>
+    </div>
+  </div>
+  <div class="bottom-nav">
+    <button class="nav-item" onclick="navigate('game')"><span class="ni">🔔</span>LOBBY</button>
+    <button class="nav-item active" onclick="navigate('journal')"><span class="ni">📔</span>JOURNAL</button>
+    <button class="nav-item" onclick="navigate('visit')"><span class="ni">👥</span>VISIT<span class="nav-dot"></span></button>
+    <button class="nav-item" onclick="navigate('shop')"><span class="ni">🛒</span>SHOP</button>
+    <button class="nav-item" onclick="navigate('ranking')"><span class="ni">🏆</span>RANKING</button>
+  </div>
+</div>
+
+<!-- ===================== VISIT ===================== -->
+<div class="screen" id="screen-visit">
+  <div class="topbar">
+    <div class="moves-box"><div class="moves-label">Moves</div><div class="moves-num" id="movesVi">24</div><div class="stars-row"><span class="star">⭐</span><span class="star">⭐</span><span class="star">⭐</span></div></div>
+    <div class="logo-c"><div class="logo-novo">NOVO✦</div><div class="logo-sub">Sort &amp; Stay</div></div>
+    <div class="topbar-right"><div class="coins-badge">🪙 <span id="coinsVisit">1,250</span></div><button class="pause-btn" onclick="openPause()">⏸</button></div>
+  </div>
+  <div class="scroll-body">
+    <div class="visit-banner-wrap"><div class="visiting-banner">VISITING</div></div>
+    <div class="visit-body">
+      <div class="friend-av">
+        <div class="f-circle">👦</div>
+        <div class="f-tag">Gary 👋</div>
+      </div>
+      <div class="hotel-ext" id="hotelExt">
+        <div class="h-ext-hdr"><div class="h-ext-name">✦ GARY'S HOTEL ✦</div></div>
+        <div class="h-floors">
+          <div class="h-floor-r"><div class="h-fl-n">3</div><div class="h-win lit">📚</div><div class="h-win lit">🛏️</div><div class="h-win lit">🛁</div><div class="h-win lit">🖼️</div></div>
+          <div class="h-floor-r"><div class="h-fl-n">2</div><div class="h-win lit">🪑</div><div class="h-win lit">🛏️</div><div class="h-win lit">🕯️</div><div class="h-win lit">🌿</div></div>
+          <div class="h-floor-r"><div class="h-fl-n">1</div><div class="h-win lit">🧳</div><div class="h-win">🚪</div><div class="h-win">🚪</div><div class="h-win lit">🧳</div></div>
+        </div>
+        <div class="h-entrance"><button class="say-hello" onclick="enterHotel()">💬 SAY HELLO</button></div>
+      </div>
+      <div class="visit-int" id="visitInt">
+        <div class="int-name-banner">✦ GARY'S HOTEL ✦</div>
+        <div class="int-scene">
+          <div class="int-ambiance">🛏️ Luxury Room &nbsp;·&nbsp; 🪑 Velvet Chair &nbsp;·&nbsp; 📚 Bookshelf</div>
+          <div class="eiffel-frame">🗼<div class="frame-badge">👑</div></div>
+          <div class="coll-lbl">Paris — Collector Item</div>
+        </div>
+        <div class="visit-acts">
+          <div class="va-btn" onclick="visitAct('like',50)"><span>👍</span><div class="va-sub">Like</div><div class="va-cost">🪙50</div></div>
+          <div class="va-btn" onclick="visitAct('gift',100)"><span>🎁</span><div class="va-sub">Gift</div><div class="va-cost">🪙100</div></div>
+          <div class="room-info-btn">ℹ️ Room Info</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="bottom-nav">
+    <button class="nav-item" onclick="navigate('game')"><span class="ni">🔔</span>LOBBY</button>
+    <button class="nav-item" onclick="navigate('journal')"><span class="ni">📔</span>JOURNAL</button>
+    <button class="nav-item active" onclick="navigate('visit')"><span class="ni">👥</span>VISIT<span class="nav-dot"></span></button>
+    <button class="nav-item" onclick="navigate('shop')"><span class="ni">🛒</span>SHOP</button>
+    <button class="nav-item" onclick="navigate('ranking')"><span class="ni">🏆</span>RANKING</button>
+  </div>
+</div>
+
+<!-- ===================== RANKING ===================== -->
+<div class="screen" id="screen-ranking">
+  <div class="topbar">
+    <div class="moves-box"><div class="moves-label">Moves</div><div class="moves-num" id="movesRa">24</div><div class="stars-row"><span class="star">⭐</span><span class="star">⭐</span><span class="star">⭐</span></div></div>
+    <div class="logo-c"><div class="logo-novo">NOVO✦</div><div class="logo-sub">Sort &amp; Stay</div></div>
+    <div class="topbar-right"><div class="coins-badge">🪙 <span id="coinsRanking">1,250</span></div><button class="pause-btn" onclick="openPause()">⏸</button></div>
+  </div>
+  <div class="scroll-body">
+    <div class="ranking-bg">
+      <div class="r-title">WEEKLY RANKING</div>
+      <div class="resets-badge">⏱ Resets in <span id="resetTimer">2d 14h</span></div>
+      <div class="podium-area">
+        <div class="pod-player"><div class="pod-trophy">🥈</div><div class="pod-av">👧</div><div class="pod-name">Marie</div><div class="pod-pts">3920 pts</div><div class="pod-block slv">2</div></div>
+        <div class="pod-player" style="margin-bottom:-7px"><div class="pod-trophy big">🏆</div><div class="pod-av gld">👦</div><div class="pod-name big">Lucas</div><div class="pod-pts" style="color:var(--gold2)">4850 pts</div><div class="pod-block gld">1</div></div>
+        <div class="pod-player"><div class="pod-trophy">🥉</div><div class="pod-av brz">🧒</div><div class="pod-name">Gary</div><div class="pod-pts">3100 pts</div><div class="pod-block brz">3</div></div>
+      </div>
+    </div>
+    <div class="rank-list">
+      <div class="rank-row"><span class="rk-num">4</span><div class="rk-av">🧑</div><span class="rk-name">Thomas</span><span class="rk-coins">🪙 2890</span><div class="rk-hotel">🏨</div></div>
+      <div class="rank-row"><span class="rk-num">5</span><div class="rk-av">👩</div><span class="rk-name">Emma</span><span class="rk-coins">🪙 2650</span><div class="rk-hotel">🏨</div></div>
+      <div class="rank-row"><span class="rk-num">6</span><div class="rk-av">🧔</div><span class="rk-name">Alex</span><span class="rk-coins">🪙 1780</span><div class="rk-hotel">🏨</div></div>
+      <div class="rank-row me"><span class="rk-num">7</span><div class="rk-av">🧑‍💼</div><span class="rk-name" style="color:var(--gold2);font-weight:700">You</span><span class="rk-coins" style="color:var(--gold2)" id="myPts">🪙 1,250</span><div class="rk-hotel">🏨</div></div>
+      <div class="rank-row"><span class="rk-num">8</span><div class="rk-av">👩‍🦱</div><span class="rk-name">Sophie</span><span class="rk-coins">🪙 980</span><div class="rk-hotel">🏨</div></div>
+      <div class="rank-row"><span class="rk-num">9</span><div class="rk-av">👨</div><span class="rk-name">Daniel</span><span class="rk-coins">🪙 760</span><div class="rk-hotel">🏨</div></div>
+      <div class="rank-row"><span class="rk-num">10</span><div class="rk-av">👩‍🦳</div><span class="rk-name">Chloe</span><span class="rk-coins">🪙 530</span><div class="rk-hotel">🏨</div></div>
+      <div style="height:10px;"></div>
+    </div>
+  </div>
+  <div class="bottom-nav">
+    <button class="nav-item" onclick="navigate('game')"><span class="ni">🔔</span>LOBBY</button>
+    <button class="nav-item" onclick="navigate('journal')"><span class="ni">📔</span>JOURNAL</button>
+    <button class="nav-item" onclick="navigate('visit')"><span class="ni">👥</span>VISIT<span class="nav-dot"></span></button>
+    <button class="nav-item" onclick="navigate('shop')"><span class="ni">🛒</span>SHOP</button>
+    <button class="nav-item active" onclick="navigate('ranking')"><span class="ni">🏆</span>RANKING</button>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// GAME STATE
+// ============================================================
+var G = {
+  coins: 1250,
+  moves: 24,
+  level: 1,
+  selectedQ: null,
+  shuffleLeft: 3,
+  undoLeft: 3,
+  vipLeft: 1,
+  hintLeft: 2,
+  purchases: {},
+  city: 'TOKYO SHINJUKU',
+  style: 'Modern',
+  lastSolved: null
+};
+
+// ============================================================
+// LEVEL DATA
+// ============================================================
+var LEVELS = [
+  {
+    doors: [
+      {floor:3, pos:0, type:'pink', cap:4},
+      {floor:2, pos:1, type:'gold', cap:6},
+      {floor:1, pos:2, type:'green', cap:6},
+      {floor:1, pos:3, type:'blue', cap:3}
+    ],
+    queues: [
+      {id:'pink',  color:'#FF6B9D', bg:'rgba(255,107,157,.15)', dir:'←', size:6, doorType:'pink',   blockedBy:[]},
+      {id:'purple',color:'#9C27B0', bg:'rgba(156,39,176,.15)',  dir:'→', size:4, doorType:'gold',   blockedBy:['olive']},
+      {id:'olive', color:'#8B8500', bg:'rgba(180,175,0,.2)',   dir:'→', size:5, doorType:'green',  blockedBy:['purple']},
+      {id:'blue',  color:'#4FC3F7', bg:'rgba(79,195,247,.15)',  dir:'↑', size:3, doorType:'blue',   blockedBy:['pink']},
+    ]
+  },
+  {
+    doors: [
+      {floor:3, pos:0, type:'blue',   cap:4},
+      {floor:3, pos:3, type:'pink',   cap:5},
+      {floor:2, pos:1, type:'green',  cap:4},
+      {floor:1, pos:2, type:'gold',   cap:6},
+    ],
+    queues: [
+      {id:'blue',   color:'#4FC3F7', bg:'rgba(79,195,247,.15)',  dir:'↑', size:4, doorType:'blue',  blockedBy:[]},
+      {id:'pink',   color:'#FF6B9D', bg:'rgba(255,107,157,.15)', dir:'←', size:5, doorType:'pink',  blockedBy:['blue']},
+      {id:'green',  color:'#4CAF50', bg:'rgba(76,175,80,.15)',   dir:'→', size:4, doorType:'green', blockedBy:['gold']},
+      {id:'gold',   color:'#FFD700', bg:'rgba(255,215,0,.12)',   dir:'→', size:6, doorType:'gold',  blockedBy:['green']},
+    ]
+  },
+  {
+    doors: [
+      {floor:3, pos:1, type:'purple', cap:3},
+      {floor:2, pos:0, type:'pink',   cap:5},
+      {floor:1, pos:2, type:'blue',   cap:4},
+      {floor:1, pos:3, type:'green',  cap:6},
+    ],
+    queues: [
+      {id:'purple', color:'#9C27B0', bg:'rgba(156,39,176,.15)',  dir:'↑', size:3, doorType:'purple', blockedBy:[]},
+      {id:'pink',   color:'#FF6B9D', bg:'rgba(255,107,157,.15)', dir:'←', size:5, doorType:'pink',   blockedBy:['purple']},
+      {id:'blue',   color:'#4FC3F7', bg:'rgba(79,195,247,.15)',  dir:'→', size:4, doorType:'blue',   blockedBy:['green']},
+      {id:'green',  color:'#4CAF50', bg:'rgba(76,175,80,.15)',   dir:'←', size:6, doorType:'green',  blockedBy:['blue']},
+    ]
+  }
+];
+
+var currentQueues = [];
+var currentDoors  = [];
+
+// ============================================================
+// INIT LEVEL
+// ============================================================
+function loadLevel(lvl) {
+  var idx = (lvl - 1) % LEVELS.length;
+  var def = LEVELS[idx];
+  G.moves = 24;
+  G.selectedQ = null;
+  G.lastSolved = null;
+  currentQueues = def.queues.map(function(q){
+    return {id:q.id, color:q.color, bg:q.bg, dir:q.dir, size:q.size,
+            doorType:q.doorType, blockedBy:q.blockedBy.slice(), solved:false};
+  });
+  currentDoors = def.doors.slice();
+  renderFloors();
+  renderQueues();
+  syncMoves();
+  syncGuests();
+}
+
+// ============================================================
+// RENDER FLOORS
+// ============================================================
+function renderFloors() {
+  var wrap = document.getElementById('floorsWrap');
+  wrap.innerHTML = '';
+  for (var f = 3; f >= 1; f--) {
+    var row = document.createElement('div');
+    row.className = 'floor-row';
+    var fn = document.createElement('div');
+    fn.className = 'fl-num';
+    fn.textContent = f;
+    row.appendChild(fn);
+    var dr = document.createElement('div');
+    dr.className = 'doors-row';
+    for (var p = 0; p < 4; p++) {
+      var door = getDoor(f, p);
+      var d = document.createElement('div');
+      if (door) {
+        d.className = 'door door-' + door.type;
+        if (door.type === 'gold') d.className = 'door door-gold2';
+        d.id = 'door-' + door.type;
+        d.innerHTML = '<div class="door-cap">' + door.cap + '</div>';
+      } else {
+        d.className = 'door door-off';
+        d.innerHTML = '<div>N</div>';
+      }
+      dr.appendChild(d);
+    }
+    row.appendChild(dr);
+    wrap.appendChild(row);
+  }
+}
+
+function getDoor(floor, pos) {
+  for (var i = 0; i < currentDoors.length; i++) {
+    if (currentDoors[i].floor === floor && currentDoors[i].pos === pos)
+      return currentDoors[i];
+  }
+  return null;
+}
+
+// ============================================================
+// RENDER QUEUES
+// ============================================================
+function renderQueues() {
+  var area = document.getElementById('queuesArea');
+  area.innerHTML = '';
+  currentQueues.forEach(function(q) {
+    var row = document.createElement('div');
+    row.className = 'q-row';
+    if (q.solved)  row.classList.add('done');
+    if (!q.solved && G.selectedQ === q.id) row.classList.add('sel');
+
+    row.onclick = (function(qid){ return function(){ tapQueue(qid); }; })(q.id);
+
+    // Arrow block
+    var ab = document.createElement('div');
+    ab.className = 'arrow-blk';
+    ab.style.background = q.bg;
+    ab.style.border = '2px solid ' + q.color;
+    ab.style.color = q.color;
+    ab.textContent = q.dir;
+    row.appendChild(ab);
+
+    // Guests
+    var gl = document.createElement('div');
+    gl.className = 'guests-line';
+    for (var i = 0; i < q.size; i++) {
+      var g = document.createElement('div');
+      g.className = 'g-head';
+      g.style.background = q.color;
+      g.style.opacity = 0.9 - i * 0.03;
+      g.style.boxShadow = '0 0 4px ' + q.color + '88';
+      gl.appendChild(g);
+    }
+    row.appendChild(gl);
+
+    // Blocked hint
+    if (!q.solved && q.blockedBy.length > 0) {
+      var blk = document.createElement('span');
+      blk.className = 'block-hint';
+      blk.textContent = '🔒';
+      row.appendChild(blk);
+    }
+
+    area.appendChild(row);
+  });
+}
+
+// ============================================================
+// QUEUE LOGIC
+// ============================================================
+function tapQueue(qid) {
+  var q = currentQueues.find(function(x){ return x.id === qid; });
+  if (!q || q.solved) return;
+
+  if (G.selectedQ === qid) {
+    // Second tap → try to move
+    tryMove(qid);
+  } else {
+    G.selectedQ = qid;
+    renderQueues();
+  }
+}
+
+function canMove(q) {
+  return q.blockedBy.every(function(dep) {
+    var dq = currentQueues.find(function(x){ return x.id === dep; });
+    return !dq || dq.solved;
+  });
+}
+
+function tryMove(qid) {
+  var q = currentQueues.find(function(x){ return x.id === qid; });
+  if (!q || q.solved) return;
+
+  if (!canMove(q)) {
+    showToast('Chemin bloqué ! 🚫 Libère d\'abord la file qui bloque');
+    G.selectedQ = null;
+    renderQueues();
+    return;
+  }
+
+  // Move OK
+  G.moves--;
+  syncMoves();
+  q.solved = true;
+  G.lastSolved = qid;
+  G.selectedQ = null;
+
+  // Unblock others
+  currentQueues.forEach(function(oq) {
+    var idx = oq.blockedBy.indexOf(qid);
+    if (idx > -1) oq.blockedBy.splice(idx, 1);
+  });
+
+  // Animate door
+  var doorEl = document.getElementById('door-' + q.doorType);
+  if (doorEl) {
+    setTimeout(function(){ doorEl.classList.add('done'); }, 100);
+  }
+
+  syncGuests();
+  renderQueues();
+
+  // Check win
+  if (currentQueues.every(function(x){ return x.solved; })) {
+    G.coins += 50;
+    syncCoins();
+    document.getElementById('winCoinsMsg').textContent = '+50 Novo Coins 🪙 — Total: ' + G.coins.toLocaleString();
+    document.getElementById('myPts').textContent = '🪙 ' + G.coins.toLocaleString();
+    setTimeout(function(){
+      document.getElementById('winOverlay').classList.add('show');
+    }, 600);
+  } else {
+    showToast('✓ Guests checked in!');
+  }
+}
+
+function nextLevel() {
+  document.getElementById('winOverlay').classList.remove('show');
+  G.level++;
+  // Reset doors
+  document.querySelectorAll('.door').forEach(function(d){ d.classList.remove('done'); });
+  loadLevel(G.level);
+  showToast('Niveau ' + G.level + ' — Bonne chance ! 🎯');
+}
+
+// ============================================================
+// SYNC
+// ============================================================
+function syncMoves() {
+  ['movesNum','movesSh','movesJo','movesVi','movesRa'].forEach(function(id){
+    var el = document.getElementById(id);
+    if (el) el.textContent = G.moves;
+  });
+}
+
+function syncCoins() {
+  var f = G.coins.toLocaleString();
+  ['coinsGame','coinsShop','coinsJournal','coinsVisit','coinsRanking','ob-coins'].forEach(function(id){
+    var el = document.getElementById(id);
+    if (el) el.textContent = f;
+  });
+}
+
+function syncGuests() {
+  var total = currentQueues.filter(function(q){ return !q.solved; })
+                           .reduce(function(a,q){ return a + q.size; }, 0);
+  document.getElementById('guestsCount').textContent = total;
+}
+
+// ============================================================
+// NAVIGATION
+// ============================================================
+function navigate(screen) {
+  document.querySelectorAll('.screen').forEach(function(s){ s.classList.remove('active'); });
+  var map = {game:'screen-game',shop:'screen-shop',journal:'screen-journal',visit:'screen-visit',ranking:'screen-ranking'};
+  var el = document.getElementById(map[screen]);
+  if (el) el.classList.add('active');
+  closePause();
+  syncCoins();
+}
+
+// ============================================================
+// ONBOARDING
+// ============================================================
+function selectStyle(el) {
+  document.querySelectorAll('.sel-card[data-style]').forEach(function(c){ c.classList.remove('selected'); });
+  el.classList.add('selected');
+  G.style = el.dataset.style;
+}
+function selectCity(el, cityLabel) {
+  document.querySelectorAll('.sel-card[data-city]').forEach(function(c){ c.classList.remove('selected'); });
+  el.classList.add('selected');
+  G.city = cityLabel;
+  document.getElementById('ob-city-name').textContent = el.dataset.city;
+  document.getElementById('hotelCityGame').textContent = cityLabel;
+}
+function startGame() {
+  document.getElementById('screen-onboard').classList.remove('active');
+  document.getElementById('screen-game').classList.add('active');
+  loadLevel(1);
+}
+
+// ============================================================
+// PAUSE
+// ============================================================
+function openPause() { document.getElementById('pauseOverlay').classList.add('show'); }
+function closePause() { document.getElementById('pauseOverlay').classList.remove('show'); }
+
+// ============================================================
+// SHOP
+// ============================================================
+function buyItem(item, price, btnId) {
+  var btn = document.getElementById(btnId);
+  if (btn.classList.contains('bought')) { showToast('Déjà acheté ✓'); return; }
+  if (G.coins < price) { showToast('Pas assez de Novo Coins 🪙 (manque ' + (price - G.coins) + ')'); return; }
+  G.coins -= price;
+  G.purchases[item] = true;
+  btn.classList.add('bought');
+  btn.textContent = '✓ Acheté';
+  syncCoins();
+  showToast('Acheté ! 🎉 −' + price + ' coins');
+}
+
+// ============================================================
+// VISIT
+// ============================================================
+function enterHotel() {
+  document.getElementById('hotelExt').style.display = 'none';
+  document.getElementById('visitInt').classList.add('show');
+  showToast("Bienvenue dans l'hôtel de Gary ! 🏨");
+}
+function visitAct(type, cost) {
+  if (G.coins < cost) { showToast('Pas assez de coins 🪙'); return; }
+  G.coins -= cost;
+  syncCoins();
+  if (type === 'like') showToast('👍 Liked ! Gary sera content');
+  else showToast('🎁 Cadeau envoyé !');
+}
+
+// ============================================================
+// ACTIONS
+// ============================================================
+function doShuffle() {
+  if (G.shuffleLeft <= 0) { showToast('Plus de Shuffle !'); return; }
+  G.shuffleLeft--;
+  document.getElementById('shuffleCnt').textContent = G.shuffleLeft;
+  G.selectedQ = null;
+  renderQueues();
+  showToast('Mélangé ! 🔀');
+}
+function doUndo() {
+  if (G.undoLeft <= 0) { showToast('Plus de Undo !'); return; }
+  if (!G.lastSolved) { showToast('Rien à annuler'); return; }
+  G.undoLeft--;
+  document.getElementById('undoCnt').textContent = G.undoLeft;
+  // Restore last solved queue
+  var q = currentQueues.find(function(x){ return x.id === G.lastSolved; });
+  if (q) {
+    q.solved = false;
+    G.moves++;
+    syncMoves();
+    // Re-add block
+    currentQueues.forEach(function(oq) {
+      var lvlQ = LEVELS[(G.level-1) % LEVELS.length].queues.find(function(lq){ return lq.id === oq.id; });
+      if (lvlQ && lvlQ.blockedBy.indexOf(q.id) > -1 && oq.blockedBy.indexOf(q.id) === -1) {
+        oq.blockedBy.push(q.id);
+      }
+    });
+    var doorEl = document.getElementById('door-' + q.doorType);
+    if (doorEl) doorEl.classList.remove('done');
+    syncGuests();
+    renderQueues();
+    G.lastSolved = null;
+    showToast('Annulé ↩️');
+  }
+}
+function addMoves() {
+  G.moves += 5;
+  syncMoves();
+  showToast('+5 mouvements ! 🎬');
+}
+function doVIP() {
+  if (G.vipLeft <= 0) { showToast('Plus de VIP !'); return; }
+  G.vipLeft--;
+  document.getElementById('vipCnt').textContent = G.vipLeft;
+  showToast('Pouvoir VIP activé ! 🛎️');
+}
+function doHint() {
+  if (G.hintLeft <= 0) { showToast('Plus d\'indices !'); return; }
+  G.hintLeft--;
+  document.getElementById('hintCnt').textContent = G.hintLeft;
+  var free = currentQueues.find(function(q){ return !q.solved && canMove(q); });
+  if (free) showToast('💡 Indice : tap la file ' + free.id + ' (' + free.dir + ')');
+  else showToast('Aucun mouvement disponible 💡');
+}
+
+// ============================================================
+// TOAST
+// ============================================================
+var toastTimer;
+function showToast(msg) {
+  var t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 2400);
+}
+
+// ============================================================
+// RESET TIMER
+// ============================================================
+(function() {
+  var secs = 2*86400 + 14*3600;
+  setInterval(function(){
+    secs--;
+    if (secs < 0) secs = 7*86400;
+    var d = Math.floor(secs/86400);
+    var h = Math.floor((secs%86400)/3600);
+    var m = Math.floor((secs%3600)/60);
+    var el = document.getElementById('resetTimer');
+    if (el) el.textContent = d + 'd ' + h + 'h ' + m + 'm';
+  }, 1000);
+})();
+</script>
+</body>
+</html>
